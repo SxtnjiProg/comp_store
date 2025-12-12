@@ -1,0 +1,44 @@
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow-lg border-0" style="border-radius: 12px;">
+
+      <!-- Вкладки -->
+      <div class="card-header bg-white border-0 text-center py-3" style="border-top: 4px solid #3B82F6; border-radius: 12px 12px 0 0;">
+        <div class="auth-tab-container d-flex justify-content-center gap-3">
+          <%= link_to "Вхід", new_session_path(resource_name), class: "auth-tab-btn text-muted fw-semibold" %>
+          <%= link_to "Реєстрація", new_registration_path(resource_name), class: "auth-tab-btn active-tab fw-semibold" %>
+        </div>
+      </div>
+
+      <!-- Форма -->
+      <div class="card-body px-4 py-5">
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), data: { turbo: false }) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource %>
+
+          <div class="mb-4">
+            <%= f.label :email, "E-mail або Телефон", class: "form-label fw-semibold" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control form-control-lg shadow-sm" %>
+          </div>
+
+          <div class="mb-4">
+            <%= f.label :password, "Пароль", class: "form-label fw-semibold" %>
+            <%= f.password_field :password, autocomplete: "new-password", class: "form-control form-control-lg shadow-sm" %>
+            <% if @minimum_password_length %>
+              <em class="small text-muted d-block mt-1">(мінімум <%= @minimum_password_length %> символів)</em>
+            <% end %>
+          </div>
+
+          <div class="mb-5">
+            <%= f.label :password_confirmation, "Підтвердіть пароль", class: "form-label fw-semibold" %>
+            <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control form-control-lg shadow-sm" %>
+          </div>
+
+          <div class="d-grid">
+            <%= f.submit "Зареєструватись", class: "btn btn-primary fw-bold py-2 btn-lg" %>
+          </div>
+        <% end %>
+      </div>
+
+    </div>
+  </div>
+</div>

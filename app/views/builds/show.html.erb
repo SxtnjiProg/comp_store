@@ -1,0 +1,236 @@
+<div class="pc-builder-container-compact">
+  <div class="header-section text-center mb-4">
+    <h1 class="display-6 fw-bold text-primary mb-2">
+      <i class="bi bi-cpu-fill me-2 text-gradient"></i> Конструктор ПК
+      <span class="badge bg-dark ms-2 fs-6" style="background-color: #1E293B !important; font-size: 0.85rem !important;">ID: <%= @build.id %></span>
+    </h1>
+    <p class="text-muted small max-w-600 mx-auto mb-4">
+      Оберіть ідеальні компоненти. Система автоматично фільтрує несумісні товари (наприклад, за сокетом).
+    </p>
+  </div>
+
+  <% progress_percent = (@build.selected_components.count.to_f / @component_types.count * 100).round %>
+  <div class="progress-build mb-4 w-100" style="max-width: 900px; margin: 0 auto;">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <span class="fw-semibold text-dark small">Прогрес збірки</span>
+      <span class="text-primary fw-bold small"><%= progress_percent %>%</span>
+    </div>
+    <div class="progress" style="height: 10px; border-radius: 5px; background-color: #e9ecef;">
+      <div class="progress-bar bg-gradient-primary" 
+            role="progressbar" 
+            style="width: <%= progress_percent %>%; border-radius: 5px;" 
+            aria-valuenow="<%= progress_percent %>" 
+            aria-valuemin="0" 
+            aria-valuemax="100">
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    
+    <%# ЛІВА КОЛОНКА (4/12) - ЗБІРКА %>
+    <div class="col-lg-4">
+      <div class="card build-summary-card h-100 border-0 shadow-lg" style="border-radius: 0.75rem; overflow: hidden;">
+        <div class="card-header bg-gradient-orange text-white border-0 py-3" style="background: linear-gradient(135deg, #F97316, #EA580C);">
+          <h5 class="mb-0 fw-bold d-flex align-items-center">
+            <i class="bi bi-list-check me-2"></i> Поточна Збірка
+          </h5>
+        </div>
+        
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover table-sm mb-0 small">
+              <tbody>
+                <% total_build_price = 0 %>
+                <% @component_types.each do |comp_type| %>
+                  <% selected = @build.selected_components.find { |sc| sc.component_type_id == comp_type.id } %>
+                  <% is_selected = selected.present? %>
+                  <% total_build_price += selected&.product&.price || 0 %>
+
+                  <tr class="<%= is_selected ? 'table-success-soft' : 'table-light' %> align-middle">
+                    <td class="ps-3 py-2 fw-medium text-dark" style="width: 40%;">
+                      <% icon_class = case comp_type.name.downcase 
+                                    when 'процесори' then 'bi-cpu'
+                                    when 'материнські плати' then 'bi-motherboard'
+                                    when /пам'ять/i, /оперативна/i then 'bi-memory'
+                                    when /відеокарти/i, /графіч/i then 'bi-gpu-card'
+                                    when /накопичувач/i, /ssd/i, /hdd/i then 'bi-hdd'
+                                    when /блок живлення/i, /бп/i then 'bi-plug'
+                                    when /корпуси/i then 'bi-box'
+                                    when /охолодження/i, /кулер/i then 'bi-fan'
+                                    else 'bi-puzzle' 
+                                    end %>
+                      
+                      <i class="bi <%= icon_class %> me-1 text-muted"></i>
+                      <%= comp_type.name %>
+                    </td>
+                    <td class="py-2">
+                      <% if is_selected %>
+                        <%= link_to selected.product.name.truncate(20), selected.product, 
+                                    class: "text-decoration-none fw-semibold text-dark hover-primary" %>
+                      <% else %>
+                        <span class="text-danger fw-medium" style="font-size: 0.75rem;">
+                          <i class="bi bi-x-circle-fill me-1"></i> Не обрано
+                        </span>
+                      <% end %>
+                    </td>
+                    <td class="text-end pe-3 py-2 fw-bold text-dark">
+                      <%= is_selected ? number_to_currency(selected.product.price, unit: "₴") : '—' %>
+                    </td>
+                    <td class="text-center pe-2">
+                      <% if is_selected %>
+                        <%# Видалено data-confirm %>
+                        <%= button_to remove_component_build_path(@build, component_type_id: comp_type.id),
+                                    method: :delete,
+                                    class: 'btn btn-sm btn-outline-danger rounded-pill p-1' do %>
+                          <i class="bi bi-trash3" style="font-size: 0.75rem;"></i>
+                        <% end %>
+                      <% end %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3 bg-light border-top" style="background-color: #F9FAFB !important;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="fw-black mb-0">ВСЬОГО:</h5>
+              <h4 class="fw-black text-primary mb-0" style="color: #4A90E2 !important;"><%= number_to_currency(total_build_price, unit: "₴") %></h4>
+            </div>
+          </div>
+        </div>
+<div class="card-footer bg-white border-0 p-4" style="border-radius: 0 0 1rem 1rem;">
+  <div class="d-grid gap-3">
+    
+    <% if @build.selected_components.count == @component_types.count %>
+      <%= button_to 'Додати збірку до кошика', add_to_cart_build_path(@build), method: :post,
+                    class: "btn btn-success btn-lg fw-bold shadow-sm hover-scale", style: "background-color: #10B981;" %>
+    <% else %>
+      <button class="btn btn-success btn-lg fw-bold opacity-75" disabled style="background-color: #10B981;">
+        <i class="bi bi-cart-check-fill me-2"></i> Додати до кошика
+      </button>
+    <% end %>
+    
+    <%= button_to 'Нова збірка', build_path(@build), method: :delete,
+                  data: { turbo_confirm: 'Видалити поточну збірку?' },
+                  class: 'btn btn-outline-danger fw-bold hover-danger' %>
+  </div>
+</div>
+      </div>
+    </div>
+
+    <%# ПРАВА КОЛОНКА (8/12) - ВИБІР КОМПОНЕНТІВ %>
+    <div class="col-lg-8">
+      <div class="card selection-card h-100 border-0 shadow-lg" style="border-radius: 0.75rem; overflow: hidden;">
+        <div class="card-header bg-gradient-blue text-white border-0 py-3" style="background: linear-gradient(135deg, #3B82F6, #2563EB);">
+          <h5 class="mb-0 fw-bold">
+            <i class="bi bi-plus-circle-dotted me-2"></i> Оберіть компонент
+          </h5>
+        </div>
+        <div class="card-body p-3 d-flex flex-column">
+
+          <% available_type = @component_types.find { |ct| !@build.selected_components.any? { |sc| sc.component_type_id == ct.id } } %>
+
+          <% if available_type %>
+            <div class="alert alert-info border-0 rounded-3 shadow-sm p-3 mb-3" style="background-color: #E0F2FE;">
+              <div class="d-flex align-items-center">
+                <i class="bi bi-arrow-right-circle-fill text-primary fs-5 me-2" style="color: #4A90E2 !important;"></i>
+                <div>
+                  <strong class="d-block small">Наступний крок:</strong>
+                  <span class="fs-6 fw-bold text-primary" style="color: #4A90E2 !important;"><%= available_type.name %></span>
+                </div>
+              </div>
+            </div>
+            
+            <% if @available_products.any? %>
+              <div class="products-grid-compact flex-grow-1">
+                <% @available_products.each do |product| %>
+                  <div class="product-card shadow-sm border-0 rounded-3 overflow-hidden p-3 mb-2" style="background-color: white;">
+                    <h6 class="fw-bold text-dark mb-1" style="font-size: 0.9rem;"><%= product.name.truncate(45) %></h6>
+                    
+                    <div class="specs-small text-muted mb-2" style="font-size: 0.75rem;">
+                      <% case available_type.name %>
+                      <% when 'Процесори', 'Материнські плати' %>
+                        <span class="badge bg-light text-dark me-1">Сокет: <%= product.parsed_specifications[:сокет] %></span>
+                      <% when 'Оперативна пам\'ять' %>
+                        <span class="badge bg-light text-dark me-1">Тип: <%= product.parsed_specifications[:'тип пам\'яті'] %></span>
+                      <% when 'Корпуси' %>
+                        <span class="badge bg-light text-dark me-1">Форм-фактор: <%= product.parsed_specifications[:'форм-фактор'] %></span>
+                      <% end %>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="price-lg fw-black text-primary" style="color: #F97316 !important; font-size: 1.1rem;"><%= number_to_currency(product.price, unit: "₴") %></span>
+                        
+                        <%= button_to "Вибрати", add_component_build_path(@build, component_type_id: available_type.id, product_id: product.id),
+                                                method: :post, class: 'btn btn-primary btn-sm rounded-pill px-3 fw-bold hover-scale' %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <%# Центрована плашка "Не знайдено сумісних товарів" %>
+              <div class="d-flex align-items-center justify-content-center flex-grow-1">
+                <div class="alert alert-warning rounded-3 p-4 text-center mx-auto" style="max-width: 400px;">
+                  <i class="bi bi-exclamation-triangle-fill fs-2 text-warning mb-2"></i>
+                  <p class="mb-0 fw-medium">Не знайдено сумісних товарів.</p>
+                  <small>Спробуйте змінити <strong>Процесор</strong> або <strong>Материнську плату</strong>.</small>
+                </div>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="text-center py-4">
+              <i class="bi bi-check2-all text-success fs-2 mb-2"></i>
+              <h4 class="fw-bold text-success">Збірку завершено!</h4>
+              <p class="text-muted small">Тепер ви можете додати її до кошика.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ОНОВЛЕНІ СТИЛІ - ВИДАЛЕНО ВСЕ ПРО HOVER НА КАРТКАХ %>
+<style>
+  .pc-builder-container-compact { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .bg-gradient-primary { background: linear-gradient(135deg, #4A90E2, #357ABD); }
+  .bg-gradient-orange { background: linear-gradient(135deg, #F97316, #EA580C); }
+  .bg-gradient-blue { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+  .table-success-soft { background-color: #E6FFF3 !important; } 
+  .table-light { background-color: #F7F7F7 !important; }
+  .text-gradient { background: linear-gradient(135deg, #4A90E2, #F97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  /* Збережено стилі для карток, але видалено hover-ефекти */
+  .build-summary-card, .selection-card {
+    border-radius: 0.75rem; 
+    overflow: hidden;
+    /* Видалено transition та hover-shadow */
+  }
+
+  /* Налаштування сітки та скролу для правої панелі */
+  .products-grid-compact { 
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); 
+    gap: 0.75rem; 
+    max-height: 550px; 
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+  .products-grid-compact::-webkit-scrollbar { width: 6px; }
+  .products-grid-compact::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+  .products-grid-compact::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 10px; }
+  
+  /* Видалено hover-lift */
+  .product-card {
+      /* Видалено transition та hover-transform */
+  }
+
+  .hover-scale {
+      transition: transform 0.2s ease-in-out;
+  }
+  .hover-scale:hover {
+      transform: scale(1.01);
+  }
+</style>

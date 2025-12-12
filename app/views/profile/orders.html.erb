@@ -1,0 +1,58 @@
+<div class="container my-5" data-turbo="false">
+  <h1 class="fw-bold" style="color: #3B82F6;">МОЇ ЗАМОВЛЕННЯ</h1>
+  <p class="lead" style="color: #1F2937;">Список ваших попередніх замовлень.</p>
+  <hr style="border-top: 3px solid #D1D5DB;">
+
+  <div class="row">
+
+    <%# Сайдбар профілю %>
+    <%= render 'profile/sidebar', current_user: @user %>
+
+    <%# Основний контент %>
+    <div class="col-md-9">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light fw-bold">
+          Історія замовлень
+        </div>
+
+        <% if @orders.any? %>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th scope="col"># Замовлення</th>
+                  <th scope="col">Дата</th>
+                  <th scope="col">Сума</th>
+                  <th scope="col">Статус</th>
+                  <th scope="col"></th> <%# Для кнопки деталей %>
+                </tr>
+              </thead>
+              <tbody>
+                <% @orders.each do |order| %>
+                  <tr>
+                    <th scope="row">#<%= order.id %></th>
+                    <td><%= l(order.created_at, format: :short) %></td> <%# l - локалізований формат дати %>
+                    <td><%= number_to_currency(order.total, unit: "₴") %></td>
+                    <td>
+                      <%# Можна додати стилі для різних статусів %>
+                      <span class="badge bg-secondary"><%= order.status.humanize %></span>
+                    </td>
+                    <td>
+                      <%= link_to 'Деталі', order_path(order), class: 'btn btn-sm btn-outline-primary' %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <div class="card-body text-center text-muted">
+            <p><i class="bi bi-folder-x fs-3"></i></p>
+            <p>У вас ще немає замовлень.</p>
+            <%= link_to 'Перейти до каталогу', products_path, class: 'btn btn-primary' %>
+          </div>
+        <% end %>
+      </div>
+    </div> <%# кінець .col-md-9 %>
+  </div> <%# кінець .row %>
+</div>

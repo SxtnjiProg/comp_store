@@ -1,0 +1,79 @@
+<%= form_with(model: product) do |form| %>
+  <% if product.errors.any? %>
+    <div class="alert alert-danger">
+      <h2><%= pluralize(product.errors.count, "помилка") %> prohibited this product from being saved:</h2>
+
+      <ul>
+        <% product.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  
+  <div class="row">
+    <div class="col-md-6">
+      
+      <div class="mb-3">
+        <%= form.label :name, "Назва продукту", class: "form-label" %>
+        <%= form.text_field :name, class: "form-control" %>
+      </div>
+      
+      <div class="mb-3">
+        <%= form.label :category_id, "Категорія", class: "form-label" %>
+        <%= form.select :category_id, 
+                        Category.all.map { |c| [c.name, c.id] }, 
+                        { include_blank: 'Оберіть категорію' }, 
+                        class: "form-select" %>
+      </div>
+
+      <div class="mb-3">
+        <%= form.label :description, "Опис", class: "form-label" %>
+        <%= form.text_area :description, class: "form-control", rows: 5 %>
+      </div>
+      
+      <div class="mb-3">
+        <%= form.label :specifications, "Характеристики (Кожна на новому рядку: Назва: Значення)", class: "form-label" %>
+        <%= form.text_area :specifications, class: "form-control", rows: 5 %>
+      </div>
+
+    </div>
+    
+    <div class="col-md-6">
+      
+      <div class="mb-3">
+        <%= form.label :price, "Ціна (₴)", class: "form-label" %>
+        <%= form.text_field :price, class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= form.label :quantity, "Кількість на складі", class: "form-label" %>
+        <%= form.number_field :quantity, class: "form-control" %>
+      </div>
+
+      <h5 class="fw-bold mt-4 mb-2">Зображення</h5>
+      
+      <div class="mb-3">
+        <%= form.label :main_image, "1. Файл на комп'ютері:", class: "form-label" %>
+        <%= form.file_field :main_image, class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= form.label :remote_image_url, "2. АБО URL ЗОБРАЖЕННЯ:", class: "form-label" %>
+        <%= form.text_field :remote_image_url, class: "form-control", placeholder: "Вставте пряме посилання на JPG/PNG/WebP" %>
+      </div>
+      
+      <% if product.main_image.attached? && product.persisted? %>
+        <div class="mt-2 text-center p-2 border rounded">
+          <p class="small text-muted mb-1">Поточне зображення:</p>
+          <%= image_tag product.main_image, style: "max-width: 150px; height: auto;" %>
+        </div>
+      <% end %>
+      </div>
+  </div>
+  
+  <div class="mt-4">
+    <%= form.submit "Зберегти продукт", class: "btn btn-primary btn-lg" %>
+    <%= link_to "Назад до товарів", products_path, class: "btn btn-outline-secondary ms-2" %>
+  </div>
+<% end %>

@@ -1,0 +1,10 @@
+<% if resource.errors.any? %>
+  <div class="alert alert-danger mb-3" style="border-radius: 8px;">
+    <h5 class="alert-heading"><%= pluralize(resource.errors.count, "помилка") %> при заповненні форми:</h5>
+    <ul>
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

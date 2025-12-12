@@ -1,0 +1,32 @@
+<div class="container my-5" data-turbo="false">
+  <h1 class="fw-bold" style="color: #3B82F6;">
+    ОСОБИСТИЙ КАБІНЕТ
+    <% if @user.admin? %>
+      <span class="text-danger small ms-2">/ АДМІН-ПАНЕЛЬ</span>
+    <% end %>
+  </h1>
+  <p class="lead" style="color: #1F2937;">Ласкаво просимо, <%= @user.email %>.</p>
+  <hr style="border-top: 3px solid #D1D5DB;">
+
+  <div class="row">
+    <%= render 'profile/sidebar', current_user: @user %>
+    
+    <div class="col-md-9">
+      <div class="card shadow-sm p-4">
+        <h4 style="color: #3B82F6;">Персональна інформація</h4>
+        <p class="text-muted">Ця інформація відображає ваші дані для входу та ідентифікації.</p>
+        <hr>
+        
+        <p><strong>Email:</strong> <%= @user.email %></p>
+        <p><strong>Роль:</strong> <%= @user.admin? ? 'Адміністратор' : 'Користувач' %></p>
+        <p><strong>Дата реєстрації:</strong> <%= @user.created_at.strftime("%d.%m.%Y") %></p>
+        
+        <%= link_to "Редагувати профіль (Email)", edit_user_registration_path, class: "btn btn-sm btn-primary mt-2" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <%= link_to "На головну", root_path, class: "btn btn-link text-muted" %>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+<% def active_class(section, current_section); current_section == section ? 'active text-white bg-primary' : 'text-dark'; end %>
+
+<div class="col-md-3">
+  <div class="card shadow-sm">
+    <div class="list-group list-group-flush">
+      
+      <%= link_to 'Профіль', user_root_path, class: "list-group-item list-group-item-action #{active_class('profile', @current_section)}" %>
+      
+      <% unless current_user.admin? %>
+        <%= link_to 'Мої Замовлення', profile_orders_path, class: "list-group-item list-group-item-action #{active_class('orders', @current_section)}" %>
+      <% end %>
+
+      <%= link_to 'Налаштування', profile_settings_path, class: "list-group-item list-group-item-action #{active_class('settings', @current_section)}" %>
+
+      <% if current_user.admin? %>
+        <%= link_to 'Керування Системою', profile_admin_panel_path, class: "list-group-item list-group-item-action #{active_class('admin_panel', @current_section)}" %>
+      <% end %>
+
+      <div class="list-group-item"></div>
+
+      <%= link_to 'Вийти', destroy_user_session_path, data: { turbo_method: :delete, confirm: 'Ви впевнені?' }, class: "list-group-item list-group-item-action text-danger" %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Computer Parts Shop</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+
+<body class="bg-light">
+  
+  <div id="flash_messages">
+     <%= render "layouts/flash_turbo" if defined?(render) %>
+  </div>
+  
+  <% unless current_page?(root_path) %>
+    <%= render 'layouts/navigation' %>
+  <% end %>
+
+  <% if devise_controller? %>
+    <main>
+      <%= yield %>
+    </main>
+  <% else %>
+    <div class="container my-3">
+      <% if notice %>
+        <div class="alert alert-success alert-dismissible fade show rounded shadow" role="alert">
+          <%= notice %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% end %>
+      <% if alert %>
+        <div class="alert alert-danger alert-dismissible fade show rounded shadow" role="alert">
+          <%= alert %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% end %>
+    </div>
+    
+    <main class="container"> 
+      <%= yield %> 
+    </main>
+  <% end %>
+  
+  
+  <footer class="bg-dark text-white py-5 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-3">
+          <h5 class="fw-bold">Computer Parts Shop</h5>
+          <p class="text-muted">Ваш надійний партнер у світі техніки. Ми пропонуємо найкращі комплектуючі за доступними цінами.</p>
+        </div>
+        <div class="col-md-3">
+          <h5 class="fw-bold">Меню</h5>
+          <ul class="list-unstyled">
+            <li><a href="/about" class="text-white text-decoration-none">Про нас</a></li>
+            <li><a href="/delivery" class="text-white text-decoration-none">Доставка</a></li>
+            <li><a href="/contact" class="text-white text-decoration-none">Контакти</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h5 class="fw-bold">Контакти</h5>
+          <p class="text-muted">Тел: +38 (067) 123-45-67</p>
+          <p class="text-muted">Email: support@computerpartsshop.com</p>
+          <p class="text-muted">Адреса: вул. Центральна, 1, Вінниця</p>
+        </div>
+        <div class="col-md-3">
+          <h5 class="fw-bold">Ми в соцмережах</h5>
+          <a href="#" class="text-white me-3 footer-social-icon"><i class="bi bi-facebook fs-4"></i></a>
+          <a href="#" class="text-white me-3 footer-social-icon"><i class="bi bi-instagram fs-4"></i></a>
+          <a href="#" class="text-white footer-social-icon"><i class="bi bi-twitter fs-4"></i></a>
+        </div>
+      </div>
+      <hr class="bg-light my-4">
+      <p class="text-center text-muted mt-3">© 2025 Computer Parts Shop. Усі права захищені.</p>
+    </div>
+  </footer>
+</body>
+</html>

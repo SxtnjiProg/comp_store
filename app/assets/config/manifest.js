@@ -1,0 +1,13 @@
+//= link_tree ../images
+//= link_directory ../stylesheets .css
+//= link application.css
+//= link application.js
+//= link controllers/application.js
+//= link controllers/hello_controller.js
+//= link controllers/index.js
+//= link bootstrap.min.js
+//= link popper.js
+//= link controllers/tab_controller.js
+//= link controllers/form_submit_controller.js
+//= link controllers/range_display_controller.js
+//= link controllers/autosave_controller.js

@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  build: one
+  component_type: one
+  product: one
+
+two:
+  build: two
+  component_type: two
+  product: two

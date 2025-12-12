@@ -1,0 +1,25 @@
+# config/initializers/liqpay.rb
+
+# Завантажуємо ключі з credentials
+liqpay_credentials = Rails.application.credentials.liqpay
+
+# Перевіряємо, чи ключі існують
+if liqpay_credentials&.dig(:public_key) && liqpay_credentials&.dig(:private_key)
+  # Використовуємо Liqpay.configure для налаштування
+  ::Liqpay.configure do |config|
+    config.public_key = liqpay_credentials[:public_key]
+    config.private_key = liqpay_credentials[:private_key]
+    # === РЯДОК config.sandbox ВИДАЛЕНО ===
+  end
+  # Визначаємо режим за ключем для логування
+  is_sandbox = liqpay_credentials[:public_key].to_s.start_with?("sandbox_")
+  puts "LiqPay Initializer (configure): Loaded #{is_sandbox ? 'TEST (sandbox)' : 'PRODUCTION'} keys successfully."
+else
+  # Попередження, якщо ключі не знайдено
+  puts "LiqPay Initializer (configure): WARNING! LiqPay keys not found in credentials. LiqPay integration may fail."
+  # Пустишки
+  ::Liqpay.configure do |config|
+    config.public_key = "dummy_public_key"
+    config.private_key = "dummy_private_key"
+  end
+end

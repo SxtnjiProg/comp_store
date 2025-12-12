@@ -1,0 +1,184 @@
+// app/assets/stylesheets/custom.scss
+
+// ============================================
+// 1. ЗМІННІ
+// ============================================
+$primary: #4A90E2;
+$primary-dark: darken($primary, 15%);
+$secondary: #F97316;
+$dark: #1E293B;
+$light: #F9FAFB;
+$white: #FFFFFF;
+$border: #E5E7EB;
+$gray-700: #475569;
+$success: #10B981;
+$error: #EF4444;
+$shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.08);
+$shadow-hover: 0 6px 15px rgba(0, 0, 0, 0.12);
+$transition: all 0.2s ease;
+$font-family-base: 'Inter', sans-serif;
+$border-radius-base: 12px;
+$border-radius-pill: 50px;
+
+// ============================================
+// 2. БАЗОВІ СТИЛІ
+// ============================================
+body {
+  background-color: $light;
+  color: $dark;
+  font-family: $font-family-base;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.container { max-width: 1320px; }
+
+// ============================================
+// 3. НАВІГАЦІЯ
+// ============================================
+.navbar-gradient {
+  background: linear-gradient(135deg, $primary, $secondary) !important;
+  box-shadow: $shadow-soft;
+  .navbar-brand { font-size: 1.6rem; font-weight: bold; color: $white !important; }
+  .nav-link, .icon-hover { color: $white !important; transition: $transition; &:hover { color: $primary-dark !important; } }
+  .search-form {
+    max-width: 500px; width: 100%; position: relative;
+    .form-control { background-color: rgba($white, 0.95); color: $dark; border: none; border-radius: $border-radius-pill; padding-left: 1.25rem; font-size: 0.95rem; }
+    .btn-search {
+      position: absolute; right: 0px; top: 50%; transform: translateY(-50%);
+      background: $primary; color: $white; border: none; border-radius: $border-radius-pill;
+      width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+      transition: $transition; &:hover { background: $primary-dark; }
+    }
+  }
+}
+
+.navbar-bottom-row {
+  background-color: $white;
+  box-shadow: $shadow-soft;
+  .nav-link {
+    color: $dark !important; font-weight: 600; transition: $transition;
+    &:hover { color: $secondary !important; .bi { color: $secondary !important; } }
+    .bi { font-size: 1.2rem; transition: $transition; color: $primary; }
+  }
+}
+
+// ============================================
+// 4. КАРТКИ (Загальні + Фільтри)
+// ============================================
+.card {
+  border-radius: $border-radius-base; // Змінено з 16px на змінну
+  border: none;
+  box-shadow: $shadow-soft;
+  overflow: hidden;
+  background-color: $white;
+  transition: $transition;
+  &:hover { box-shadow: $shadow-hover; transform: translateY(-4px); } // Додано transform
+  .card-header { background-color: $white; border-bottom: 1px solid $border; color: $dark; font-weight: bold; padding: 1rem; }
+  .card-body { padding: 1.25rem; }
+}
+
+.filter-card { // Застосовується до карток фільтрів
+  .card-body { padding: 1.5rem; }
+  .form-label { color: $gray-700; font-weight: 500; }
+  .form-control { border: 1px solid $border; border-radius: 8px; &:focus { border-color: $primary; box-shadow: 0 0 0 0.2rem rgba($primary, 0.25); } }
+  .btn-outline-primary { border-color: $primary; color: $primary; &:hover { background-color: $primary; color: $white; } }
+}
+
+.list-group-item {
+  transition: background-color 0.2s ease, color 0.2s ease;
+  &:hover { background-color: rgba($primary, 0.1); color: $secondary; }
+}
+
+// ============================================
+// 5. НОВІ КАРТКИ ТОВАРІВ (.product-card-new)
+// ============================================
+.product-card-new {
+  border: 1px solid $border; // Трохи інший стиль, ніж у .card
+
+  .product-card-new-img-container {
+    background-color: $light; padding: 1rem; display: flex; align-items: center; justify-content: center;
+    height: 220px; border-bottom: 1px solid $border; border-radius: $border-radius-base $border-radius-base 0 0;
+  }
+  .product-card-new-img { max-height: 100%; max-width: 100%; object-fit: contain; }
+  .product-card-new-category { font-size: 0.75rem; font-weight: 600; color: $gray-700; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+  .product-card-new-title {
+    font-size: 1.1rem; font-weight: 700; color: $dark; margin-bottom: 0.75rem;
+    a { color: $dark; text-decoration: none; &:hover { color: $primary; } }
+  }
+  .product-card-new-specs { font-size: 0.85rem; color: $gray-700; margin-bottom: 1rem; min-height: 60px; }
+  .product-card-new-price { color: $secondary; font-weight: 700; }
+  .product-card-new-btn {
+    background-color: $success; border-color: $success; color: $white; font-weight: 600; font-size: 0.9rem;
+    border-radius: $border-radius-pill; padding: 0.5rem 1rem;
+    &:hover { background-color: darken($success, 10%); border-color: darken($success, 10%); }
+  }
+}
+// Обнуляємо старі стилі, щоб вони не заважали
+.product-card { .specs-short, .cart-btn { display: none !important; } }
+
+// ============================================
+// 6. ФОРМИ АВТЕНТИФІКАЦІЇ (.auth-container)
+// ============================================
+.auth-container {
+  max-width: 450px; margin: 3rem auto; // Змінено з 400px
+  .card { border-radius: $border-radius-base; overflow: hidden; }
+  .form-control { border-radius: 8px; padding: 0.75rem 1rem; border: 1px solid $border; &:focus { border-color: $primary; box-shadow: 0 0 0 3px rgba($primary, 0.1); } }
+  .auth-tab-container { background-color: $light; border-radius: $border-radius-pill; padding: 5px; display: flex; margin: 0 auto; max-width: 300px; }
+  .auth-tab-btn {
+    flex: 1; border: none; background: transparent; padding: 0.6rem 0; border-radius: $border-radius-pill;
+    font-weight: 600; color: $gray-700; text-decoration: none; text-align: center; transition: $transition;
+    &.active-tab { background-color: $white; color: $primary; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    &:not(.active-tab):hover { color: $dark; }
+  }
+  .btn-primary { padding: 0.75rem; }
+}
+
+// ============================================
+// 7. СТОРІНКА ТОВАРУ (SHOW)
+// ============================================
+.nav-tabs-sm {
+  border-bottom-width: 1px;
+  .nav-link {
+    font-size: 0.9rem; padding: 0.5rem 1rem; font-weight: 500; color: $gray-700;
+    border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    &.active { color: $primary; background-color: transparent; border-color: $primary; font-weight: 600; }
+    &:hover:not(.active) { color: $dark; background-color: $light; }
+  }
+}
+.btn-outline-success.btn-sm {
+  color: $success; border-color: $success; border-radius: 8px; font-size: 0.85rem;
+  padding: 0.4rem 0.8rem; transition: all 0.2s ease-in-out;
+  &:hover {
+    background-color: $success; border-color: $success; color: $white;
+    box-shadow: 0 0 12px rgba($success, 0.5); transform: translateY(-2px);
+  }
+}
+.btn-wishlist.btn-sm {
+  color: $primary; border-color: $primary; border-radius: 8px; width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: all 0.2s ease-in-out;
+  &:hover { background-color: $primary; color: $white; transform: translateY(-2px); box-shadow: $shadow-soft; }
+  .bi-heart { line-height: 1; }
+}
+.btn-xs { --bs-btn-padding-y: .15rem; --bs-btn-padding-x: .4rem; --bs-btn-font-size: .75rem; border-radius: 0.2rem; }
+
+// ============================================
+// 8. HTML5 RANGE SLIDER (.form-range)
+// ============================================
+.form-range {
+  &::-webkit-slider-runnable-track, &::-moz-range-track { background-color: $primary; }
+  &::-webkit-slider-thumb { background-color: $primary; border: 2px solid $white; box-shadow: 0 1px 3px rgba(0,0,0,0.2); margin-top: -5px; }
+  &::-moz-range-thumb { background-color: $primary; border: 2px solid $white; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+}
+
+// ============================================
+// 9. ФУТЕР
+// ============================================
+footer {
+  background-color: $dark !important; // Додав !important для надійності
+  color: $white;
+  a { color: $white !important; transition: $transition; &:hover { color: $secondary !important; } }
+  .footer-social-icon { font-size: 1.5rem; transition: $transition; &:hover { color: $secondary !important; } }
+  hr { opacity: 0.2; }
+  .text-muted { color: lighten($gray-700, 35%) !important; } // Виправлення кольору тексту
+}

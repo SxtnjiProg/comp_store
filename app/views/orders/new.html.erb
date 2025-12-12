@@ -1,0 +1,89 @@
+<div class="container my-5" 
+     data-turbo="false"
+     data-controller="autosave">
+
+  <h1 class="fw-bold mb-4" style="color: #F97316;">Оформлення Замовлення</h1>
+  <p class="lead" style="color: #3B82F6;">Будь ласка, введіть дані для доставки та перейдіть до оплати.</p>
+  <hr style="border-top: 3px solid #D1D5DB;">
+
+  <div class="row g-4">
+
+    <div class="col-md-7">
+      <div class="card shadow-sm p-4" style="border-radius: 10px;">
+        <h4 class="mb-3" style="color: #1F2937;">Дані для доставки</h4>
+
+        <%= form_with(model: @order, url: save_order_details_path, method: :post,
+                      data: { autosave_target: "form" }) do |f| %>
+
+          <%= render 'shared/error_messages', resource: @order if @order.errors.any? %>
+
+          <div class="mb-3">
+            <%= f.label :name, "Ваше ім'я та прізвище", class: "form-label" %>
+            <%= f.text_field :name, class: "form-control", value: @order.name || '', required: true %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :phone, "Номер телефону", class: "form-label" %>
+            <%= f.text_field :phone, class: "form-control", value: @order.phone || '', placeholder: "+380 XX XXX XX XX", required: true %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :address, "Адреса доставки (Місто, відділення НП/адреса)", class: "form-label" %>
+            <%= f.text_area :address, class: "form-control", value: @order.address || '', rows: 3, required: true %>
+          </div>
+
+          <% end %>
+
+        <button type="button" 
+                class="btn btn-primary w-100 mt-3" 
+                data-action="click->autosave#save" 
+                data-autosave-target="saveButton">
+          Зберегти і перейти до оплати
+        </button>
+
+        <p class="text-muted small mt-2 text-center" data-autosave-target="status"></p>
+
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card shadow-sm p-4" style="border-radius: 10px; background-color: #F9FAFB;">
+        <h4 class="mb-3" style="color: #1F2937;">Підсумок замовлення</h4>
+
+        <ul class="list-group list-group-flush mb-3">
+          <% @cart.line_items.each do |item| %>
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0">
+              <span class="text-dark small"><%= item.product.name.truncate(25) %> (<%= item.quantity %> шт.)</span>
+              <span class="fw-bold small"><%= number_to_currency(item.product.price * item.quantity, unit: "₴") %></span>
+            </li>
+          <% end %>
+        </ul>
+
+        <div class="d-flex justify-content-between align-items-center fw-bold pt-2 border-top">
+          <h5 class="text-dark mb-0">ВСЬОГО ДО ОПЛАТИ:</h5>
+          <h5 class="product-card-new-price mb-0"><%= number_to_currency(@total, unit: "₴") %></h5>
+        </div>
+
+        <hr>
+
+        <div class="text-center mt-3" 
+             id="liqpayButtonContainer" 
+             data-controller="liqpay" 
+             data-turbo="false"
+             data-autosave-target="paymentContainer"
+             style="display: none;">
+
+          <% if @liqpay_button_html.present? %>
+            <%= @liqpay_button_html %>
+          <% else %>
+            <div class="alert alert-danger">
+              Помилка ініціалізації оплати LiqPay. Перевірте логи.
+            </div>
+          <% end %>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

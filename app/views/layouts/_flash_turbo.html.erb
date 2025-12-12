@@ -1,0 +1,25 @@
+<% flash.each do |type, message| %>
+  <% # Перевіряємо на наш новий тип: success %>
+  <% next unless type.to_s == 'success' %>
+  
+  <div id="flash-<%= type %>" 
+       class="alert alert-success alert-dismissible fade show fixed-top mx-auto mt-3" 
+       role="alert" 
+       style="max-width: 400px; z-index: 1050; border-radius: 10px;">
+    <i class="bi bi-check-circle-fill me-2"></i> <%= message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+
+  <% # JS-логіка для зникнення %>
+  <script>
+    document.addEventListener('turbo:load', function() {
+      var alertElement = document.getElementById('flash-<%= type %>');
+      if (alertElement) {
+        // Забезпечуємо автоматичне зникнення
+        setTimeout(function(){
+          new bootstrap.Alert(alertElement).close();
+        }, 4000); 
+      }
+    });
+  </script>
+<% end %>

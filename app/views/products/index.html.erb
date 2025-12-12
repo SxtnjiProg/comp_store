@@ -1,0 +1,237 @@
+<h1 class="text-center fw-bold mb-5" style="color: #3B82F6; font-size: 2.5rem; letter-spacing: 1px;">
+  КАТАЛОГ КОМПЛЕКТУЮЧИХ
+</h1>
+
+<div class="row g-4">
+  <div class="col-md-3">
+    <div class="card mb-4 shadow-sm border-0 rounded-4">
+      <div class="card-header bg-primary text-white rounded-top-4" style="background-color: #4A90E2 !important;">
+        <h5 class="fw-bold mb-0 text-center">Категорії</h5>
+      </div>
+      <ul class="list-group list-group-flush">
+        <%= link_to "Усі товари", products_path, class: "list-group-item list-group-item-action fw-medium" %>
+        
+        <% @categories.each do |category| %>
+          <%= link_to category.name,
+                      products_path(category_id: category.id),
+                      class: "list-group-item list-group-item-action fw-medium #{'active bg-primary text-white' if params[:category_id].to_i == category.id}" %>
+        <% end %>
+        <% if user_signed_in? && current_user.admin? %>
+          <%= link_to "Керування категоріями", categories_path, class: "list-group-item list-group-item-action text-secondary fw-medium" %>
+        <% end %>
+      </ul>
+    </div>
+
+    <% if params[:category_id].present? %>
+      <%= form_tag products_path, method: :get, class: "mb-4", data: { controller: "form-submit" } do %>
+        <%# Передаємо всі інші параметри, щоб не втратити їх %>
+        <%= hidden_field_tag :category_id, params[:category_id] %>
+        <%= hidden_field_tag :query, params[:query] %>
+        <%= hidden_field_tag :min_price, params[:min_price] %>
+        <%= hidden_field_tag :max_price, params[:max_price] %>
+        <%= hidden_field_tag :sort, params[:sort] %>
+
+        <% if @all_category_filters.any? %>
+          <%# Ітеруємо по @all_category_filters (всі фільтри) %>
+          <% @all_category_filters.each do |key, values| %> 
+            <div class="card mb-3 shadow-sm border-0 rounded-4">
+              <div class="card-header bg-light rounded-top-4">
+                <h6 class="fw-bold text-uppercase mb-0" style="color: #3B82F6;"><%= key %></h6>
+              </div>
+<div class="card-body p-3">
+  <% values.each do |value| %>
+    <%
+      # *** КРИТИЧНЕ ВИПРАВЛЕННЯ is_checked ***
+      is_checked = params.dig(:filters, key).is_a?(Array) && params.dig(:filters, key).include?(value)
+      
+      # Тимчасово відключимо складну логіку для налагодження:
+      is_disabled = false
+      
+      # Використовуємо gsub для створення безпечного ID
+      id_name = "filter_#{key}_#{value.gsub(/\s+/, '_')}" 
+    %>
+    <div class="form-check small mb-1">
+      <% checkbox_name = "filters[#{key}][]" %>
+      
+      <%= check_box_tag checkbox_name, value, is_checked,
+                        id: id_name,
+                        class: "form-check-input",
+                        data: { action: "change->form-submit#submit" },
+                        disabled: is_disabled %>
+      
+      <%= label_tag id_name, value, 
+                       class: "form-check-label #{'text-muted' if is_disabled}" %>
+    </div>
+  <% end %>
+</div>
+            </div>
+          <% end %>
+
+          <%= link_to 'Скинути фільтри',
+                      products_path(category_id: params[:category_id]),
+                      class: 'btn btn-outline-secondary rounded-pill w-100' %>
+
+        <% else %>
+          <p class="text-muted small text-center">Для цієї категорії немає специфічних фільтрів.</p>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <div class="card mb-4 shadow-sm border-0 rounded-4">
+      <div class="card-header bg-light rounded-top-4 text-center">
+        <h5 class="fw-bold mb-0">Фільтр за ціною</h5>
+      </div>
+      <div class="card-body">
+        <%
+          min_val = params[:min_price].present? ? params[:min_price].to_i : 0
+          max_val = params[:max_price].present? ? params[:max_price].to_i : 100000
+        %>
+        
+        <%= form_tag products_path, method: :get do %>
+          
+          <%# Передаємо всі інші активні фільтри %>
+          <%= hidden_field_tag :category_id, params[:category_id] %>
+          <%= hidden_field_tag :query, params[:query] %>
+          <%= hidden_field_tag :sort, params[:sort] %>
+          <% if params[:filters].present? %>
+            <% params[:filters].each do |key, values| %>
+              <% Array(values).each do |value| %>
+                <%= hidden_field_tag "filters[#{key}][]", value, id: nil %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <div class="mb-3" data-controller="range-display">
+            <div class="d-flex justify-content-between">
+              <label for="min_price" class="form-label fw-medium">Від (₴)</label>
+              <span class="text-primary small fw-bold" data-range-display-target="display"><%= min_val %> ₴</span>
+            </div>
+            <%= range_field_tag :min_price, min_val,
+                  min: 0, max: 100000, step: 100,
+                  class: "form-range",
+                  data: {
+                    action: "input->range-display#updateDisplay",
+                    "range-display-target": "slider"
+                  } %>
+          </div>
+
+          <div class="mb-4" data-controller="range-display">
+            <div class="d-flex justify-content-between">
+              <label for="max_price" class="form-label fw-medium">До (₴)</label>
+              <span class="text-primary small fw-bold" data-range-display-target="display"><%= max_val %> ₴</span>
+            </div>
+            <%= range_field_tag :max_price, max_val,
+                  min: 0, max: 100000, step: 100,
+                  class: "form-range",
+                  data: {
+                    action: "input->range-display#updateDisplay",
+                    "range-display-target": "slider"
+                  } %>
+          </div>
+
+          <button type="submit" class="btn btn-outline-primary rounded-pill w-100 fw-medium">Застосувати</button>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-white rounded-4 shadow-sm">
+      <form class="d-flex flex-grow-1" role="search" action="<%= products_path %>" method="get">
+        <%# Передаємо всі інші параметри при пошуку %>
+        <%= hidden_field_tag :category_id, params[:category_id] %>
+        <%= hidden_field_tag :min_price, params[:min_price] %>
+        <%= hidden_field_tag :max_price, params[:max_price] %>
+        <%= hidden_field_tag :sort, params[:sort] %>
+        <% if params[:filters].present? %>
+          <% params[:filters].each do |key, values| %>
+            <% Array(values).each do |value| %>
+              <%= hidden_field_tag "filters[#{key}][]", value, id: nil %>
+            <% end %>
+          <% end %>
+        <% end %>
+        
+        <input class="form-control me-2 rounded-pill" type="search" placeholder="Пошук товару..."
+               aria-label="Search" name="query" value="<%= params[:query] %>">
+        <button class="btn btn-primary rounded-pill px-4" type="submit">Шукати</button>
+      </form>
+      
+      <div class="dropdown ms-3">
+        <button class="btn btn-outline-secondary dropdown-toggle rounded-pill" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+          Сортування
+        </button>
+        <ul class="dropdown-menu rounded shadow-sm">
+          <%# Створюємо параметри для сортування, зберігаючи всі інші фільтри %>
+          <% sort_params = params.permit(:category_id, :query, :min_price, :max_price, filters: {}) %>
+          <li><%= link_to 'Ціна: зростання', products_path(sort_params.merge(sort: 'price_asc')), class: "dropdown-item" %></li>
+          <li><%= link_to 'Ціна: спадання', products_path(sort_params.merge(sort: 'price_desc')), class: "dropdown-item" %></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <% if @products.any? %>
+        <% @products.each do |product| %>
+          <div class="col-md-4">
+            <div class="card product-card-new h-100">
+              
+              <div class="product-card-new-img-container">
+                <% if product.main_image.attached? %>
+                  <%= image_tag product.main_image, class: "product-card-new-img" %>
+                <% else %>
+                  <div class="text-muted small p-3">Немає фото</div>
+                <% end %>
+              </div>
+              
+              <div class="card-body d-flex flex-column p-3">
+                <span class="product-card-new-category text-uppercase">
+                  <%= product.category&.name %>
+                </span>
+                
+                <h5 class="product-card-new-title fw-bold">
+                  <%= link_to product.name, product, class: "text-dark text-decoration-none" %>
+                </h5>
+                
+                <ul class="product-card-new-specs list-unstyled small text-muted">
+                  <% if product.specifications.present? %>
+                    <%# Беремо перші 3 характеристики %>
+                    <% product.specifications.split("\n").first(3).each do |spec| %>
+                      <% key, value = spec.split(':', 2) %>
+                      <%# Якщо немає ':', просто показуємо рядок %>
+                      <li>• <%= value.present? ? value.strip : spec %></li>
+                    <% end %>
+                  <% else %>
+                    <li class="fst-italic">• Характеристики відсутні</li>
+                  <% end %>
+                </ul>
+                
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                  <p class="product-card-new-price h4 fw-bold mb-0">
+                    <%= number_to_currency(product.price, unit: "₴") %>
+                  </p>
+                  
+                  <%= button_to line_items_path(product_id: product.id),
+                                method: :post,
+                                data: { turbo: false },
+                                class: "btn btn-success product-card-new-btn" do %>
+                    <i class="bi bi-cart-fill me-1"></i> 
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="col-12">
+          <div class="alert alert-warning rounded-4 shadow-sm text-center" role="alert">
+            На жаль, за вашим запитом товари не знайдено.
+            <%= link_to 'Скинути фільтри', products_path, class: "alert-link" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <nav class="mt-4 d-flex justify-content-center">
+      </nav>
+  </div>
+</div>

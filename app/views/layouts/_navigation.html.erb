@@ -1,0 +1,92 @@
+<nav class="navbar-gradient navbar-expand-lg shadow" data-bs-theme="dark">
+  <div class="container-fluid py-2 d-flex justify-content-between align-items-center">
+    <%= link_to root_path, class: "navbar-brand me-4 flex-shrink-0" do %>
+      <strong style="font-size: 1.6rem;">CompStore //</strong> 
+    <% end %>
+    
+    <div class="d-none d-lg-block me-4 flex-shrink-0">
+      <%= link_to products_path, class: "btn btn-outline-light fw-bold rounded-pill" do %>
+        <i class="bi bi-list me-2"></i> Каталог
+      <% end %>
+    </div>
+    
+    <div class="flex-grow-1 me-4">
+      <form class="d-flex search-form" action="<%= products_path %>" method="get">
+        <div class="input-group">
+          <input type="search" 
+                 class="form-control bg-white text-dark border-0 rounded-pill" 
+                 placeholder="Я хочу знайти..." 
+                 aria-label="Search" 
+                 name="query"
+                 value="<%= params[:query] %>">
+          <button class="btn btn-search rounded-pill" type="submit" style="width: 50px;">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="d-flex align-items-center flex-shrink-0 gap-3">
+      <% if user_signed_in? %>
+        <%= link_to user_root_path, class: "text-white icon-hover" do %>
+          <i class="bi bi-person-circle h4"></i>
+        <% end %>
+        
+        <% if current_user.admin? %>
+          <span class="badge bg-warning text-dark fw-bold">ADMIN</span>
+        <% end %>
+        
+        <%= link_to destroy_user_session_path, data: { turbo_method: :delete, confirm: 'Ви впевнені, що хочете вийти?' }, class: "btn btn-sm btn-outline-light rounded-pill" do %>
+          <i class="bi bi-box-arrow-right me-1"></i> Вийти
+        <% end %>
+      <% else %>
+        <%= link_to new_user_session_path, class: "text-white icon-hover" do %>
+          <i class="bi bi-person-circle h4"></i>
+        <% end %>
+      <% end %>
+
+      <%= link_to cart_path, class: "text-white icon-hover position-relative" do %>
+        <i class="bi bi-cart h4"></i>
+        <% if current_cart&.line_items&.any? %>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill" 
+                style="background-color: #F97316; font-size: 0.65rem; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;">
+            <%= current_cart.line_items.sum(:quantity) %>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg navbar-bottom-row bg-white shadow-sm">
+  <div class="container-fluid d-flex justify-content-center">
+    <ul class="navbar-nav mb-2 mb-lg-0 fw-bold gap-4">
+      <li class="nav-item">
+        <%= link_to root_path, class: "nav-link" do %>
+          <i class="bi bi-house-door me-1" style="color: #F97316;"></i> Головна
+        <% end %>
+      </li>
+      
+      <li class="nav-item">
+        <%= link_to filter_by_audience_path(audience_type: 'gamers'), class: "nav-link" do %>
+          <i class="bi bi-controller me-1" style="color: #3B82F6;"></i> Для геймерів
+        <% end %>
+      </li>
+      <li class="nav-item">
+        <%= link_to filter_by_audience_path(audience_type: 'designers'), class: "nav-link" do %>
+          <i class="bi bi-brush me-1" style="color: #F97316;"></i> Для дизайнерів
+        <% end %>
+      </li>
+      <li class="nav-item">
+        <%= link_to filter_by_audience_path(audience_type: 'streamers'), class: "nav-link" do %>
+          <i class="bi bi-camera-video me-1" style="color: #3B82F6;"></i> Для стрімінгу
+        <% end %>
+      </li>
+      <li class="nav-item">
+        <%= link_to filter_by_audience_path(audience_type: 'business'), class: "nav-link" do %>
+          <i class="bi bi-briefcase me-1" style="color: #F97316;"></i> Для бізнесу
+        <% end %>
+      </li>
+      </ul>
+  </div>
+</nav>
