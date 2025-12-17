@@ -365,8 +365,8 @@ GEM
       railties (>= 6.0.0)
     stringio (3.1.7)
     thor (1.4.0)
-    thruster (0.1.16)
-    thruster (0.1.16-x86_64-linux)
+    thruster (0.1.17)
+    thruster (0.1.17-x86_64-linux)
     tilt (2.6.1)
     time (0.4.1)
       date
