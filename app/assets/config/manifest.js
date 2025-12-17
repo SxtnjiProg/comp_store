@@ -11,3 +11,5 @@
 //= link controllers/form_submit_controller.js
 //= link controllers/range_display_controller.js
 //= link controllers/autosave_controller.js
+//= link controllers/callback_controller.js
+//= link controllers/delivery_controller.js

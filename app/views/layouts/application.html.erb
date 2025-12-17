@@ -82,5 +82,70 @@
       <p class="text-center text-muted mt-3">© 2025 Computer Parts Shop. Усі права захищені.</p>
     </div>
   </footer>
+  <%# ============================================ %>
+<%# ЗВ'ЯЗОК: Плаваюча кнопка та Модальне вікно (НОВЕ) %>
+<%# ============================================ %>
+
+<div data-controller="callback">
+  <%# 1. Плаваюча кнопка %>
+  <button 
+    data-action="click->callback#openModal" 
+    data-callback-target="floatingButton"
+    class="btn btn-primary shadow-lg rounded-circle" 
+    style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 0;"
+    aria-label="Замовити зворотний дзвінок"
+  >
+    <i class="bi bi-telephone-fill fs-4"></i>
+  </button>
+
+  <%# 2. Модальне вікно %>
+  <div class="modal fade" id="callbackModal" tabindex="-1" aria-labelledby="callbackModalLabel" aria-hidden="true" data-callback-target="modalElement">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="callbackModalLabel">Замовити зворотний дзвінок</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+        </div>
+        
+        <div class="modal-body">
+          
+          <div data-callback-target="modalBodyContent">
+            <p class="lead text-center">Є питання? Ми передзвонимо вам <strong>за 30 секунд</strong>!</p>
+            
+            <%= form_with url: "#", html: { class: "mt-4" }, data: { action: "submit->callback#startCountdown" } do |form| %>
+              <div class="mb-3">
+                <%= form.label :phone, "Ваш номер телефону:", class: "form-label" %>
+                <%= form.text_field :phone, data: { callback_target: "phoneInput" }, class: "form-control form-control-lg", required: true, placeholder: "+38 (___) ___-__-__" %>
+              </div>
+              
+              <div class="d-grid gap-2">
+                <%= form.button type: 'submit', data: { callback_target: "callButton" }, class: "btn btn-primary btn-lg" do %>
+                  <i class="bi bi-send-fill me-2"></i> Передзвоніть мені
+                <% end %>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                  Закрити
+                </button>
+              </div>
+            <% end %>
+          </div>
+          
+          <%# Вміст, який відображається після запуску таймера %>
+          <div data-callback-target="successContent" class="d-none text-center">
+            <i class="bi bi-clock-history display-1 text-danger"></i>
+            <h4 class="mt-3">Очікуйте дзвінок!</h4>
+            <p class="lead">Ми вже готуємо дзвінок. Час до з'єднання:</p>
+            <h1 class="display-3 fw-bolder text-danger" data-callback-target="countdownTimer">00:30</h1>
+            <p class="small text-muted">Ви можете закрити це вікно і продовжити перегляд сайту. Таймер буде видно на плаваючій кнопці.</p>
+            
+            <button type="button" data-action="click->callback#cancelCountdown" class="btn btn-link text-danger mt-3">
+              Скасувати запит та скинути таймер
+            </button>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>

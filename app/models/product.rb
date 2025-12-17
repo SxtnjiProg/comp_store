@@ -1,5 +1,3 @@
-# app/models/product.rb
-
 class Product < ApplicationRecord
   has_one_attached :main_image
 
@@ -15,6 +13,9 @@ class Product < ApplicationRecord
   # 2. Зв'язок із вибраними компонентами (для конструктора ПК)
   has_many :selected_components, dependent: :destroy
 
+  # 3. Зв'язок із відгуками (НОВЕ)
+  has_many :reviews, dependent: :destroy # При видаленні товару видаляються всі пов'язані відгуки
+
   belongs_to :category
 
   # *** ВАЛІДАЦІЇ ***
@@ -29,6 +30,24 @@ class Product < ApplicationRecord
   validates :category, presence: true
   validates :name, presence: true, length: { maximum: 100 }
   validates :price, presence: true, numericality: { greater_than: 0 }
+
+
+  # *** МЕТОДИ ДЛЯ ВІДГУКІВ ТА РЕЙТИНГУ (НОВЕ) ***
+
+  # Розраховує середній рейтинг "на льоту"
+  def average_rating
+    # Використовуємо .to_f для отримання десяткового числа і round(1) для округлення
+    reviews.average(:rating).to_f.round(1)
+  end
+
+  # Метод для оновлення кешованого рейтингу (викликається з моделі Review)
+  # *Примітка: Для кешування потрібно додати стовпець `average_rating` до таблиці `products`
+  # за допомогою міграції.*
+  def calculate_average_rating
+    # Приклад для кешування (якщо ви додали стовпець `average_rating`):
+    # update_column(:average_rating, average_rating) 
+    nil
+  end
 
   # *** ЛОГІКА ОБРОБКИ remote_image_url ***
 

@@ -24,7 +24,6 @@
 
     <% if params[:category_id].present? %>
       <%= form_tag products_path, method: :get, class: "mb-4", data: { controller: "form-submit" } do %>
-        <%# Передаємо всі інші параметри, щоб не втратити їх %>
         <%= hidden_field_tag :category_id, params[:category_id] %>
         <%= hidden_field_tag :query, params[:query] %>
         <%= hidden_field_tag :min_price, params[:min_price] %>
@@ -32,45 +31,36 @@
         <%= hidden_field_tag :sort, params[:sort] %>
 
         <% if @all_category_filters.any? %>
-          <%# Ітеруємо по @all_category_filters (всі фільтри) %>
           <% @all_category_filters.each do |key, values| %> 
             <div class="card mb-3 shadow-sm border-0 rounded-4">
               <div class="card-header bg-light rounded-top-4">
                 <h6 class="fw-bold text-uppercase mb-0" style="color: #3B82F6;"><%= key %></h6>
               </div>
-<div class="card-body p-3">
-  <% values.each do |value| %>
-    <%
-      # *** КРИТИЧНЕ ВИПРАВЛЕННЯ is_checked ***
-      is_checked = params.dig(:filters, key).is_a?(Array) && params.dig(:filters, key).include?(value)
-      
-      # Тимчасово відключимо складну логіку для налагодження:
-      is_disabled = false
-      
-      # Використовуємо gsub для створення безпечного ID
-      id_name = "filter_#{key}_#{value.gsub(/\s+/, '_')}" 
-    %>
-    <div class="form-check small mb-1">
-      <% checkbox_name = "filters[#{key}][]" %>
-      
-      <%= check_box_tag checkbox_name, value, is_checked,
-                        id: id_name,
-                        class: "form-check-input",
-                        data: { action: "change->form-submit#submit" },
-                        disabled: is_disabled %>
-      
-      <%= label_tag id_name, value, 
-                       class: "form-check-label #{'text-muted' if is_disabled}" %>
-    </div>
-  <% end %>
-</div>
+              <div class="card-body p-3">
+                <% values.each do |value| %>
+                  <%
+                    is_checked = params.dig(:filters, key).is_a?(Array) && params.dig(:filters, key).include?(value)
+                    is_disabled = false
+                    id_name = "filter_#{key}_#{value.gsub(/\s+/, '_')}" 
+                  %>
+                  <div class="form-check small mb-1">
+                    <% checkbox_name = "filters[#{key}][]" %>
+                    <%= check_box_tag checkbox_name, value, is_checked,
+                                      id: id_name,
+                                      class: "form-check-input",
+                                      data: { action: "change->form-submit#submit" },
+                                      disabled: is_disabled %>
+                    <%= label_tag id_name, value, 
+                                     class: "form-check-label #{'text-muted' if is_disabled}" %>
+                  </div>
+                <% end %>
+              </div>
             </div>
           <% end %>
 
           <%= link_to 'Скинути фільтри',
                       products_path(category_id: params[:category_id]),
                       class: 'btn btn-outline-secondary rounded-pill w-100' %>
-
         <% else %>
           <p class="text-muted small text-center">Для цієї категорії немає специфічних фільтрів.</p>
         <% end %>
@@ -88,8 +78,6 @@
         %>
         
         <%= form_tag products_path, method: :get do %>
-          
-          <%# Передаємо всі інші активні фільтри %>
           <%= hidden_field_tag :category_id, params[:category_id] %>
           <%= hidden_field_tag :query, params[:query] %>
           <%= hidden_field_tag :sort, params[:sort] %>
@@ -138,7 +126,6 @@
   <div class="col-md-9">
     <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-white rounded-4 shadow-sm">
       <form class="d-flex flex-grow-1" role="search" action="<%= products_path %>" method="get">
-        <%# Передаємо всі інші параметри при пошуку %>
         <%= hidden_field_tag :category_id, params[:category_id] %>
         <%= hidden_field_tag :min_price, params[:min_price] %>
         <%= hidden_field_tag :max_price, params[:max_price] %>
@@ -156,17 +143,19 @@
         <button class="btn btn-primary rounded-pill px-4" type="submit">Шукати</button>
       </form>
       
-      <div class="dropdown ms-3">
-        <button class="btn btn-outline-secondary dropdown-toggle rounded-pill" type="button"
-                data-bs-toggle="dropdown" aria-expanded="false">
-          Сортування
-        </button>
-        <ul class="dropdown-menu rounded shadow-sm">
-          <%# Створюємо параметри для сортування, зберігаючи всі інші фільтри %>
-          <% sort_params = params.permit(:category_id, :query, :min_price, :max_price, filters: {}) %>
-          <li><%= link_to 'Ціна: зростання', products_path(sort_params.merge(sort: 'price_asc')), class: "dropdown-item" %></li>
-          <li><%= link_to 'Ціна: спадання', products_path(sort_params.merge(sort: 'price_desc')), class: "dropdown-item" %></li>
-        </ul>
+      <div class="ms-3 d-flex gap-2">
+        <% sort_params = params.permit(:category_id, :query, :min_price, :max_price, filters: {}) %>
+        <%= link_to products_path(sort_params.merge(sort: 'price_asc')), 
+                    class: "btn btn-outline-secondary rounded-pill px-3 #{'active bg-primary text-white border-primary' if params[:sort] == 'price_asc'}", 
+                    title: "Від дешевих до дорогих" do %>
+          <i class="bi bi-arrow-up"></i>
+        <% end %>
+
+        <%= link_to products_path(sort_params.merge(sort: 'price_desc')), 
+                    class: "btn btn-outline-secondary rounded-pill px-3 #{'active bg-primary text-white border-primary' if params[:sort] == 'price_desc'}", 
+                    title: "Від дорогих до дешевих" do %>
+          <i class="bi bi-arrow-down"></i>
+        <% end %>
       </div>
     </div>
 
@@ -175,7 +164,6 @@
         <% @products.each do |product| %>
           <div class="col-md-4">
             <div class="card product-card-new h-100">
-              
               <div class="product-card-new-img-container">
                 <% if product.main_image.attached? %>
                   <%= image_tag product.main_image, class: "product-card-new-img" %>
@@ -195,10 +183,8 @@
                 
                 <ul class="product-card-new-specs list-unstyled small text-muted">
                   <% if product.specifications.present? %>
-                    <%# Беремо перші 3 характеристики %>
                     <% product.specifications.split("\n").first(3).each do |spec| %>
                       <% key, value = spec.split(':', 2) %>
-                      <%# Якщо немає ':', просто показуємо рядок %>
                       <li>• <%= value.present? ? value.strip : spec %></li>
                     <% end %>
                   <% else %>
@@ -231,7 +217,8 @@
         </div>
       <% end %>
     </div>
+
     <nav class="mt-4 d-flex justify-content-center">
-      </nav>
+    </nav>
   </div>
 </div>

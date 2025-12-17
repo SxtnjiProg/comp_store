@@ -1,0 +1,40 @@
+<div class="review-form">
+  <%= form_with(model: [product, review]) do |form| %>
+
+    <div class="review-field">
+      <%= form.label :rating, "Рейтинг" %>
+      <%= form.select :rating,
+          options_for_select((1..5).to_a, review.rating),
+          { prompt: "Оберіть рейтинг" },
+          { class: "review-select", required: true } %>
+    </div>
+
+    <div class="review-field">
+      <%= form.label :body, "Ваш відгук" %>
+      <%= form.text_area :body,
+          rows: 4,
+          class: "review-textarea",
+          placeholder: "Напишіть вашу думку про товар…",
+          required: true %>
+    </div>
+
+    <div class="review-actions">
+      <%= form.button type: "submit", class: "review-submit" do %>
+        <i class="bi bi-send-fill"></i>
+        Надіслати
+      <% end %>
+    </div>
+
+    <% if review.errors.any? %>
+      <div class="review-errors">
+        <strong>Помилки:</strong>
+        <ul>
+          <% review.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+  <% end %>
+</div>

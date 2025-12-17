@@ -4,3 +4,4 @@
 import "@hotwired/turbo-rails"
 import "controllers" // <--- ЦЕЙ РЯДОК МАЄ ЗАЛИШИТИСЯ
 import "bootstrap"
+

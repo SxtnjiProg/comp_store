@@ -1,0 +1,27 @@
+<div class="review-item">
+  <div class="review-header">
+    <div class="review-author">
+      <%= review.user.name.presence || review.user.email %>
+    </div>
+    <div class="review-date">
+      <%= review.created_at.strftime('%d.%m.%Y') %>
+    </div>
+  </div>
+
+  <div class="review-stars">
+    <%= '⭐️' * review.rating %>
+  </div>
+
+  <div class="review-body">
+    <%= review.body %>
+  </div>
+
+  <% if user_signed_in? && review.user == current_user %>
+    <%= button_to product_review_path(review.product, review),
+        method: :delete,
+        data: { confirm: 'Ви впевнені?' },
+        class: "delete-cross" do %>
+      ✕
+    <% end %>
+  <% end %>
+</div>

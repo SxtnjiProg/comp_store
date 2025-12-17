@@ -32,7 +32,33 @@
         <%= @product.category.name if @product.category %>
       </span>
 
-      <h1 class="fw-bolder mb-3 display-6"><%= @product.name %></h1>
+      <h1 class="fw-bolder mb-2 display-6"><%= @product.name %></h1>
+
+      <%# ============================================ %>
+      <%# БЛОК: Рейтинг товару (Додано) %>
+      <%# ============================================ %>
+      <div class="d-flex align-items-center mb-3">
+        <% if @product.reviews.any? %>
+          <%# Візуальне відображення зірочок (якщо ви використовуєте іконки) %>
+          <span class="text-warning me-2 fs-5">
+            <% rating = @product.average_rating.round %>
+            <%= raw('★') * rating + raw('☆') * (5 - rating) %>
+          </span>
+          <a href="#reviews" class="text-decoration-none small" data-bs-toggle="tab" data-bs-target="#reviews" role="button" aria-controls="reviews">
+            <span class="text-secondary me-2">
+              <strong><%= @product.average_rating %> / 5.0</strong> (<%= @product.reviews.count %> відгуків)
+            </span>
+          </a>
+        <% else %>
+          <span class="text-muted small">
+            Ще немає відгуків.
+            <a href="#reviews" data-bs-toggle="tab" data-bs-target="#reviews" class="text-decoration-none" role="button" aria-controls="reviews">
+              Будьте першим!
+            </a>
+          </span>
+        <% end %>
+      </div>
+      <%# ============================================ %>
 
       <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
         <span class="product-card-new-price display-5 me-3">
@@ -70,7 +96,7 @@
             <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button" role="tab" aria-controls="specs" aria-selected="false">Характеристики</button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">Відгуки</button>
+            <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">Відгуки (<%= @product.reviews.count %>)</button>
           </li>
         </ul>
 
@@ -99,9 +125,47 @@
             <% end %>
           </div>
 
+          <%# ============================================ %>
+          <%# БЛОК: Відгуки (НОВЕ) %>
+          <%# ============================================ %>
           <div class="tab-pane fade" id="reviews" role="tabpanel" aria-labelledby="reviews-tab">
-            <p class="text-muted mb-0">Розділ для відгуків буде реалізовано пізніше.</p>
+            
+            <h4 class="mb-3">Рейтинг товару</h4>
+            <% if @product.reviews.any? %>
+              <p class="mb-0">Середній рейтинг: <strong><%= @product.average_rating %> / 5</strong> (<%= @product.reviews.count %> відгуків)</p>
+            <% else %>
+              <p class="text-muted mb-0">Ще немає відгуків. Будьте першим!</p>
+            <% end %>
+            
+            <hr>
+
+            <h4 class="mt-4">Всі відгуки</h4>
+            <div id="reviews_list" class="mb-4">
+              <%= render @product.reviews %>
+            </div>
+
+            <hr class="my-4">
+
+            <div id="review_form_area">
+              <% if user_signed_in? %>
+                <% if current_user.reviews.where(product: @product).empty? %>
+                  <h4 class="mb-3">Залишити свій відгук</h4>
+                  <%= render 'reviews/form', product: @product, review: @product.reviews.new %>
+                <% else %>
+                  <div class="alert alert-info small" role="alert">
+                    Ви вже залишили відгук на цей товар.
+                  </div>
+                <% end %>
+              <% else %>
+                <div class="alert alert-light border small" role="alert">
+                  Будь ласка, <%= link_to 'увійдіть', new_user_session_path, class: "alert-link" %> або <%= link_to 'зареєструйтесь', new_user_registration_path, class: "alert-link" %>, щоб залишити відгук.
+                </div>
+              <% end %>
+            </div>
+            
           </div>
+          <%# ============================================ %>
+          
         </div>
       </div>
 

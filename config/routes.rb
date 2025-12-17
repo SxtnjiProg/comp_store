@@ -27,10 +27,14 @@ Rails.application.routes.draw do
   get "profile", to: "profile#index", as: :user_root
 
   # ============================================
-  # 3. МАГАЗИН (Товари, Категорії, Кошик)
+  # 3. МАГАЗИН (Товари, Категорії, Кошик, ВІДГУКИ)
   # ============================================
 
-  resources :products
+  # Маршрути для продуктів та вкладені маршрути для відгуків (НОВЕ)
+  resources :products do
+    resources :reviews, only: [ :create, :destroy ]
+  end
+
   resources :categories
   resource :cart, only: [ :show, :destroy ]
   resources :line_items, only: [ :create, :destroy ]
